@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>l'amour de ma vie ♡</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  height: 100vh;
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to bottom, #140008, #240010, #120006);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  color: white;
+  user-select: none; 
+  -webkit-user-select: none;
+}
+
+#countdown-container {
+    text-align: center;
+    color: #ff85a1;
+    margin-bottom: 20px;
+    font-weight: bold;
+    text-shadow: 0 0 10px #ff4d94;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 15px;
+}
+
+#timer {
+    font-size: 1.6rem;
+    letter-spacing: 2px;
+    margin-top: 5px;
+}
+
+#timer span { color: #fff; }
+
+.btn1, .btn2 {
+  padding: 20px 60px;
+  font-size: 25px;
+  font-weight: bold;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 0 35px #ff99cc;
+  z-index: 150;
+  transition: 0.4s;
+}
+.btn1 { background: linear-gradient(45deg,#ff4d94,#ff99cc); }
+.btn2 { background: linear-gradient(45deg,#ff6b9d,#ff4d94); display:none; }
+
+.btn-surprise {
+    display: block;
+    margin: 20px auto 20px;
+    padding: 15px 35px;
+    background: transparent;
+    border: 2px solid #ff4d94;
+    color: #ffb3d1;
+    border-radius: 15px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 0 15px rgba(255, 77, 148, 0.3);
+}
+.btn-surprise:hover {
+    background: rgba(255, 77, 148, 0.2);
+    transform: scale(1.05);
+}
+
+.container {
+  position: relative;
+  z-index: 5;
+  width: 90%;
+  max-width: 850px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 35px;
+  border-radius: 25px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 0 30px rgba(255,105,180,0.25);
+  display: none;
+  text-align: center;
+  scroll-behavior: smooth;
+}
+
+.container::-webkit-scrollbar { width: 6px; }
+.container::-webkit-scrollbar-thumb { background: #ff4d94; border-radius: 10px; }
+
+h1 {
+  font-size: 3rem;
+  margin-bottom: 20px;
+  color: #ff7eb6;
+  text-shadow: 0 0 12px #ff4d94, 0 0 30px #ff4d94;
+}
+
+.typewriter {
+  font-size: 1.25rem;
+  line-height: 1.8;
+  color: #ffffff;
+  text-align: left;
+  white-space: pre-wrap;
+  text-shadow: 0 0 5px #ff4d94, 0 0 10px rgba(255, 77, 148, 0.5);
+  font-weight: 500;
+}
+
+/* Contrôles Audio */
+#audio-controls {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 10px 15px;
+  border-radius: 30px;
+  display: none; /* Apparaît après le btn2 */
+  align-items: center;
+  gap: 10px;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 77, 148, 0.3);
+  z-index: 1000;
+}
+
+#muteBtn {
+  background: none;
+  border: none;
+  color: #ff85a1;
+  font-size: 20px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+#volumeSlider {
+  width: 80px;
+  cursor: pointer;
+  accent-color: #ff4d94;
+}
+
+/* Cœurs et décorations */
+.heart-container {
+  position: absolute;
+  width: 840px;
+  height: 740px;
+  pointer-events: none;
+  opacity: 0.75;
+  z-index: 1;
+}
+.text {
+  position: absolute;
+  color: #ff99cc;
+  font-size: 14px;
+  font-weight: bold;
+  white-space: nowrap;
+  text-shadow: 0 0 10px #ff4d94, 0 0 18px #ff4d94;
+  opacity: 0;
+  animation: fadeIn 1.6s forwards;
+}
+@keyframes fadeIn { to { opacity:1; } }
+
+.top-left { top:-220px; left:-280px; transform: scale(0.40) rotate(-45deg); }
+.top-right { top:-220px; right:-270px; transform: scale(0.40) rotate(45deg); }
+.bottom-left { bottom:-210px; left:-250px; transform: scale(0.40) rotate(-135deg); }
+.bottom-right { bottom:-210px; right:-260px; transform: scale(0.40) rotate(135deg); }
+
+/* Centrage correct des boutons intro sur tous écrans */
+#intro-buttons {
+  position: absolute;
+  z-index: 150;
+  text-align: center;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ===== TABLETTE (≤ 768px) ===== */
+@media (max-width: 768px) {
+  h1 { font-size: 2rem; }
+  .container { padding: 22px; width: 95%; max-height: 88vh; }
+  .btn1, .btn2 { padding: 16px 36px; font-size: 20px; }
+  .typewriter { font-size: 1.1rem; }
+  #timer { font-size: 1.3rem; }
+}
+
+/* ===== MOBILE (≤ 480px) ===== */
+@media (max-width: 480px) {
+  h1 { font-size: 1.5rem; margin-bottom: 10px; }
+  .container {
+    padding: 16px;
+    width: 96%;
+    max-height: 90vh;
+    border-radius: 18px;
+  }
+  .btn1, .btn2 {
+    padding: 14px 18px;
+    font-size: 15px;
+    white-space: normal;
+    line-height: 1.4;
+    width: 100%;
+    max-width: 330px;
+    box-shadow: 0 0 20px #ff99cc;
+  }
+  #timer { font-size: 1rem; letter-spacing: 0.5px; }
+  #countdown-container { margin-bottom: 10px; padding-bottom: 10px; }
+  .typewriter { font-size: 0.97rem; line-height: 1.7; }
+  .btn-surprise { font-size: 0.95rem; padding: 11px 20px; margin: 12px auto; }
+  #audio-controls { bottom: 10px; right: 10px; padding: 8px 10px; gap: 7px; }
+  #volumeSlider { width: 55px; }
+  /* Cœurs strictement dans les coins (centre à 45px de chaque angle, scale 0.17) */
+  .top-left    { top: -325px; left: -375px; transform: scale(0.17) rotate(-45deg); opacity: 0.6; }
+  .top-right   { top: -325px; right: -375px; transform: scale(0.17) rotate(45deg);  opacity: 0.6; }
+  .bottom-left { bottom: -325px; left: -375px; transform: scale(0.17) rotate(-135deg); opacity: 0.6; }
+  .bottom-right{ bottom: -325px; right: -375px; transform: scale(0.17) rotate(135deg);  opacity: 0.6; }
+}
+
+/* ===== TRÈS PETIT MOBILE (≤ 360px) ===== */
+@media (max-width: 360px) {
+  h1 { font-size: 1.25rem; }
+  .btn1, .btn2 { font-size: 13px; padding: 12px 14px; }
+  .typewriter { font-size: 0.87rem; }
+  #timer { font-size: 0.9rem; }
+  .btn-surprise { font-size: 0.85rem; padding: 9px 16px; }
+}
+</style>
+</head>
+<body>
+
+<audio id="bgMusic">
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<div id="audio-controls">
+  <button id="muteBtn">🔊</button>
+  <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="0.3">
+</div>
+
+<div id="intro-buttons">
+  <button class="btn1" id="btn1">Clique mon baby ❤️</button>
+  <button class="btn2" id="btn2" style="display:none;">bahaha tu t'ai fais feinté mbb bon ouvre vraiment! ♡</button>
+</div>
+
+<div class="heart-container top-left" id="heart1"></div>
+<div class="heart-container top-right" id="heart2"></div>
+<div class="heart-container bottom-left" id="heart3"></div>
+<div class="heart-container bottom-right" id="heart4"></div>
+
+<div class="container" id="mainContainer">
+  <div id="countdown-container">
+    <p>Ensemble depuis :</p>
+    <div id="timer">
+        <span id="days">0</span>j <span id="hours">00</span>h <span id="minutes">00</span>m <span id="seconds">00</span>s
+    </div>
+  </div>
+
+  <h1>Mon amour ♡</h1>
+
+  <button class="btn-surprise" id="btnSurprise">Clique ici si tu m'aimes ♡</button>
+
+  <p class="typewriter" id="loveText"></p>
+</div>
+
+<script>
+const btn1 = document.getElementById('btn1');
+const btn2 = document.getElementById('btn2');
+const btnSurprise = document.getElementById('btnSurprise');
+const mainContainer = document.getElementById('mainContainer');
+const bgMusic = document.getElementById('bgMusic');
+const audioControls = document.getElementById('audio-controls');
+const muteBtn = document.getElementById('muteBtn');
+const volumeSlider = document.getElementById('volumeSlider');
+
+// On règle le volume initial à 30% (0.3)
+bgMusic.volume = 0.3;
+
+const message = `coucou mon petit amour de ma vie ça va ??? bon on en est enfin là aujourd'hui c'est nos 3 mois alors déjà j'aimerais nous féliciter parce qu'à de nombreuses reprises on a failli faire les mauvais choix mais voici où on en est aujourd'hui on est encore ensemble et c'est le plus important pour moi au final et pour toi aussi je pense.
+
+plus le temps passe et plus je me rends compte à quel point je t'aime. dans ces 3 mois il y a eu vraiment vraiment beaucoup de disputes mais on est encore là et c'est le plus beau. notre relation s'améliore de jour en jour on fait beaucoup plus de choses à deux en ce moment et je pense que ça nous aide énormément. on a besoin d'être très proches tous les deux et c'est comme ça ça me dérange pas c'est la chose que je préfère faire.
+
+d'ailleurs j'aimerais te dire que je suis fière de toi pour tout ce que t'as pu faire pour nous au cours de ces 3 mois. on a dû faire des efforts des deux côtés mais je trouve ça toujours important de te rappeler à quel point tu as fait les choses qu'il fallait et je suis fière de toi pour nous avoir choisis plein de fois. à l'heure d'aujourd'hui on s'aime encore plus fort que la veille et c'est ce qui compte.
+
+tu es mon premier amour et franchement je n'ai aucun regret de rien avec toi. je me sens moi-même à tes côtés alors j'aimerais jamais que tu doutes de quoi que ce soit envers mon amour. je t'aime tellement fort ma Mina je te jure je donnerais ma vie pour la tienne et même si je te le dis souvent j'aimerais te le rappeler au quotidien. 
+
+j'aimerais aussi te rappeler que quoi qu'il arrive je veux que si tu n'es pas bien ou quelque chose te tracasse ou autre que tu m'en parles. je serai toujours là pour toi et je serai triste si tu ne me parlais pas de tout ça parce que tes problèmes sont les miens mais ça au final tu le sais déjà. 
+
+je voulais te remercier d'être toi-même et d'être entrée dans ma vie. comme tu le sais tu m'as sauvé la vie au final et je t'en serai toujours reconnaissante mon amour. plus le temps passe et plus je me rends compte à quel point je n'arriverais pas à vivre sans toi. je t'écris ce texte et tu n'es pas à mes côtés et tu me manques t'as pas idée à quel point j'ai jamais ressenti auparavant. je suis vraiment très heureux avec toi et merci pour ça.
+
+j'aime tout chez toi mon amour vraiment. je commencerais par ton rire et ta façon d'être mais au final j'aime tout de toi tu es si spéciale et unique à mes yeux y'en a pas deux comme toi. j'aime tellement penser à toi j'aimerais jamais que ça se termine. tu es l'amour de ma vie Mina.
+
+je t'aime super fort depuis que tu es entrée dans ma vie. j'ai retrouvé un sens à tout ça et ça parce que tu es la meilleure chose qui me soit arrivée Mina vraiment. je donnerais tout pour te garder près de moi même si il faut que je donne ma vie tu es tout pour moi. je t'en supplie mon cœur ne pars jamais. merci pour ce que tu fais pour moi tu me rends meilleure et tu me donnes la motivation de devenir une personne meilleure au quotidien. 
+
+je ne veux aussi que tu doutes en rien sur le fait que je t'aime. je ne vois que par toi et personne d'autre et ça depuis le début. tu es tout ce que j'ai toujours voulu et je ne te laisserai jamais avoir de doute là-dessus. tu es ma personne préférée celle à qui je pense en m'endormant (logique on dodo) tous les deux hihi et celle à qui je pense en me levant. 
+
+je serai toujours là pour toi quoi qu'il arrive je te le promets. oublie pas de m'appeler si t'as besoin de quelque chose et ça à n'importe quelle heure je serai là pour t'écouter. parle-moi de tous tes problèmes pitié. je suis amoureux de toi Mina vraiment ne doute jamais de ça je t'en supplie mon bébé et si je dois te le dire toute ma vie pour que tu ne l'oublies pas alors je te le dirai toute ma vie. 
+
+je suis trop apaisé à tes côtés et ça depuis toujours. tu es ma femme et tu es mon tout mon cœur t'appartient et j'ai vraiment l'impression que nos deux cœurs font qu'un au final. merci encore pour tout mon amour de ma vie. j'ai l'impression de te connaître par cœur maintenant et c'est trop chou ptn je suis obnubilé par toi mon amour. je ne veux pas imaginer ma vie sans toi. 
+
+si tu savais, dans les mauvais moments, le nombre de nuits que j'ai passées à ne pas dormir pour trouver un moyen de m'améliorer pour toi et à penser à comment je ferais pour te rendre encore plus heureuse chaque jour. je t'aime mon amour, plus que tout ce que ces mots peuvent dire. je ne suis pas le même sans toi, je ferais tout pour te garder à mes côtés pour toute la vie, on restera ensemble pour le restant de nos jours. je t'aime fort mon cœur.
+
+il y a énormément de choses que je n'aimais pas à la base et que j'adore faire avec toi, et surtout beaucoup de choses dont je ne peux plus me passer au quotidien. alors pitié, continue de me donner ce que tu me donnes tous les jours, tout cet amour me rend si heureux. je me sens vraiment aimé à tes côtés et t'es la meilleure du monde entier. ne doute jamais du fait que tu es une bonne amoureuse pour moi car tu l'es, tu es parfaite à mes yeux. donc je t'en supplie, ne doute jamais de ça mon petit bébé d'amour.
+
+on arrivera à faire nos mini-nous je te le promets. je rêve de me réveiller dans tes bras tous les jours vraiment et je suis sûr qu'on y arrivera je te le promets on brisera cette distance qui nous sépare je te le promets. en tous cas joyeux anniversaire à nous mon amour de ma vie je suis fière de nous t'as pas idée à quel point je t'aime si fort mon bébé merci encore d'être là.
+
+cette journée c'est la nôtre mon bébé. d'ailleurs j'ai fait exprès de faire dans ce format pour te rappeler le début et surtout te rappeler que je t'aime comme au début et que mes sentiments ne font que augmenter. je garderai toujours ces petites attentions pour toi et j'en trouverai d'autres sur les moments mais je serai toujours attentionné envers toi mon amour de ma vie. enfin t'as compris ce que je voulais te dire je t'aime !!!!`;
+
+// --- LOGIQUE MUSIQUE ET CONTROLES ---
+
+// Bouton Mute
+muteBtn.addEventListener('click', () => {
+  if (bgMusic.muted) {
+    bgMusic.muted = false;
+    muteBtn.innerText = "🔊";
+  } else {
+    bgMusic.muted = true;
+    muteBtn.innerText = "🔇";
+  }
+});
+
+// Barre de Volume
+volumeSlider.addEventListener('input', (e) => {
+  bgMusic.volume = e.target.value;
+  if (bgMusic.volume === 0) {
+    muteBtn.innerText = "🔇";
+  } else {
+    muteBtn.innerText = "🔊";
+    bgMusic.muted = false;
+  }
+});
+
+function startMusic() {
+    bgMusic.play().then(() => {
+        audioControls.style.display = "flex"; // Affiche les contrôles une fois lancé
+        window.removeEventListener('click', startMusic);
+        window.removeEventListener('touchstart', startMusic);
+    }).catch(e => console.log("En attente d'interaction..."));
+}
+
+// --- RESTE DU CODE EXISTANT ---
+
+const speed = 25;
+const startDate = new Date(2026, 1, 20, 0, 0, 0);
+
+function updateTimer() {
+    const now = new Date();
+    const diff = now - startDate;
+    document.getElementById('days').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+    document.getElementById('hours').innerText = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+    document.getElementById('minutes').innerText = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, '0');
+    document.getElementById('seconds').innerText = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+}
+
+function typeWriter() {
+  let i = 0;
+  let userScrolled = false;
+  const element = document.getElementById("loveText");
+  element.textContent = "";
+
+  // Dès que l'utilisateur scrolle manuellement, on arrête l'auto-scroll
+  mainContainer.addEventListener('scroll', () => {
+    const distanceFromBottom = mainContainer.scrollHeight - mainContainer.scrollTop - mainContainer.clientHeight;
+    // Si l'utilisateur est à moins de 40px du bas, on reprend l'auto-scroll
+    userScrolled = distanceFromBottom > 40;
+  }, { passive: true });
+
+  function type() {
+    if(i < message.length){
+      element.textContent += message.charAt(i);
+      i++;
+      if (!userScrolled) {
+        mainContainer.scrollTop = mainContainer.scrollHeight;
+      }
+      setTimeout(type, speed);
+    }
+  }
+  type();
+}
+
+function createHearts(containerId){
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  const scale = 20.8;
+  const cx = 420, cy = 355;
+  const fragment = document.createDocumentFragment();
+
+  // Contour : 220 points répartis uniformément sur la courbe paramétrique
+  const outlineCount = 220;
+  for(let i = 0; i < outlineCount; i++){
+    const el = document.createElement("div");
+    el.className = "text";
+    const t = (i / outlineCount) * Math.PI * 2;
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = 13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t);
+    el.style.left = (cx + x*scale + (Math.random()-0.5)*5) + "px";
+    el.style.top  = (cy - y*scale + (Math.random()-0.5)*4) + "px";
+    el.textContent = "I love u";
+    el.style.animationDelay = (Math.random() * 600) + "ms";
+    fragment.appendChild(el);
+  }
+
+  // Remplissage intérieur : 110 points à des échelles réduites
+  const fillCount = 110;
+  for(let i = 0; i < fillCount; i++){
+    const el = document.createElement("div");
+    el.className = "text";
+    const t = Math.random() * Math.PI * 2;
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = 13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t);
+    const fill = 0.25 + Math.random() * 0.65;
+    el.style.left = (cx + x*scale*fill + (Math.random()-0.5)*6) + "px";
+    el.style.top  = (cy - y*scale*fill + (Math.random()-0.5)*5) + "px";
+    el.textContent = "I love u";
+    el.style.animationDelay = (Math.random() * 600) + "ms";
+    fragment.appendChild(el);
+  }
+
+  container.appendChild(fragment);
+}
+
+btn1.addEventListener('click', () => {
+  btn1.style.display = 'none';
+  btn2.style.display = 'block';
+});
+
+btn2.addEventListener('click', (e) => {
+  e.stopPropagation();
+  startMusic();
+  
+  document.getElementById('intro-buttons').style.display = 'none';
+  mainContainer.style.display = 'block';
+  updateTimer();
+  setInterval(updateTimer, 1000);
+  typeWriter();
+  createHearts("heart1");
+  createHearts("heart2");
+  createHearts("heart3");
+  createHearts("heart4");
+
+  window.addEventListener('click', startMusic);
+  window.addEventListener('touchstart', startMusic);
+});
+
+btnSurprise.addEventListener('click', launchHeartConfetti);
+
+function launchHeartConfetti() {
+    if (typeof confetti === "undefined") return;
+    let heartShape;
+    try {
+        heartShape = confetti.shapeFromPath({
+            path: 'M167 10c-33.8 0-61 27.2-61 61 0 7.5 1.3 14.7 3.9 21.4L100 110l-9.9-17.6c2.6-6.7 3.9-13.9 3.9-21.4 0-33.8-27.2-61-61-61-33.8 0-61 27.2-61 61 0 46.6 44.8 77.2 88.1 118.9l9.9 9.6 9.9-9.6c43.3-41.7 88.1-72.3 88.1-118.9 0-33.8-27.2-61-61-61z'
+        });
+    } catch (e) { heartShape = 'circle'; }
+    const duration = 2500;
+    const end = Date.now() + duration;
+    let lastFire = 0;
+    function frame(now) {
+        // On lance une salve toutes les 180ms maximum (au lieu de chaque frame à 60fps)
+        if (now - lastFire >= 180) {
+            confetti({
+                shapes: [heartShape],
+                particleCount: 18,
+                spread: 90,
+                origin: { y: Math.random() * 0.6 + 0.1 },
+                colors: ['#ff4d94', '#ff69b4', '#ffb3d1', '#ff1493', '#ff85a1'],
+                scalar: heartShape === 'circle' ? 1.3 : 2.0,
+                gravity: 0.8,
+                ticks: 180
+            });
+            lastFire = now;
+        }
+        if (Date.now() < end) { requestAnimationFrame(frame); }
+    }
+    requestAnimationFrame(frame);
+}
+
+document.addEventListener('pointerdown', function(e) {
+  const heart = document.createElement('div');
+  const hearts = ['❤️', '💖', '💝', '✨', '🌸'];
+  heart.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+  heart.style.position = 'fixed';
+  heart.style.left = e.clientX + 'px';
+  heart.style.top = e.clientY + 'px';
+  heart.style.fontSize = '24px';
+  heart.style.pointerEvents = 'none';
+  heart.style.zIndex = '10000';
+  heart.style.transition = 'all 1.2s ease-out';
+  document.body.appendChild(heart);
+  const xOffset = (Math.random() - 0.5) * 100;
+  const rotation = (Math.random() - 0.5) * 45;
+  setTimeout(() => {
+    heart.style.transform = `translate(${xOffset}px, -150px) scale(2) rotate(${rotation}deg)`;
+    heart.style.opacity = '0';
+  }, 10);
+  setTimeout(() => { heart.remove(); }, 1200);
+});
+</script>
+</body>
+</html>
